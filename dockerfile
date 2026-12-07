@@ -15,9 +15,8 @@ RUN apt-get update && apt-get install -y \
 SHELL ["/usr/bin/fish", "-c"]
 ENV SHELL=/usr/bin/fish
 
-# Install bun as root and make it available system-wide
-RUN curl -fsSL https://bun.sh/install | bash \
-    && ln -s /root/.bun/bin/bun /usr/local/bin/bun
+# Install bun system-wide: the node user cannot read /root
+RUN curl -fsSL https://bun.sh/install | env BUN_INSTALL=/usr/local bash
 
 # Set up Fish config for node user
 RUN mkdir -p /home/node/.config/fish \
@@ -38,4 +37,4 @@ WORKDIR /workspace
 ENV OLLAMA_HOST=http://ollama
 ENV OLLAMA_PORT=11434
 ENV RSS_FEED_URL=https://feeds.bbci.co.uk/news/rss.xml
-ENV LOG_LEVEL=info
+ENV LOG_LEVEL=info
